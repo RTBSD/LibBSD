@@ -20,6 +20,8 @@ CFLAGS := -D__RTBSD_LIBBSD__ -std=gnu99 -ffunction-sections -fdata-sections -Wal
 
 FDT ?= 0
 ACPI ?= 0
+GDBSTUB ?= 0
+PCI ?= 0
 CFLAGS += -DAARCH64=1
 ifeq ($(FDT),1)
     CFLAGS += -DFDT=1
@@ -29,6 +31,9 @@ ifeq ($(ACPI),1)
 endif
 ifeq ($(GDBSTUB),1)
     CFLAGS += -DKDB=1 -DGDB=1
+endif
+ifeq ($(PCI),1)
+    CFLAGS += -DDEV_PCI=1
 endif
 
 # basic
@@ -262,6 +267,12 @@ SRCS += freebsd/sys/arm64/arm64/debug_monitor.c \
         freebsd/sys/gdb/gdb_main.c \
         freebsd/sys/gdb/gdb_packet.c \
         freebsd/sys/kern/subr_kdb.c
+endif
+
+ifeq ($(PCI),1)
+SRCS += compat/freebsd/local/pci_if.c \
+        compat/freebsd/local/pcib_if.c \
+        freebsd/sys/dev/pci/pci_host_generic.c
 endif
 
 OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
