@@ -106,12 +106,14 @@ typedef	struct _device	*device_t;
 #endif /* LIBBSD_FREEBSD_KDB */
 
 #if defined(LIBBBSD_FREEBSD_PCI) && (DEV_PCI)
-#include <freebsd/local/pci_if.h>
-#include <freebsd/local/pcib_if.h>
+#include <sys/pciio.h>
 #include <dev/pci/pcivar.h>
 #include <dev/pci/pcireg.h>
+#include <dev/pci/pci_private.h>
 #include <dev/pci/pcib_private.h>
 #include <dev/pci/pci_host_generic.h>
+#include <freebsd/local/pci_if.h>
+#include <freebsd/local/pcib_if.h>
 #endif /* LIBBBSD_FREEBSD_PCI */
 #endif /* LIBBSD_FREEBSD */
 

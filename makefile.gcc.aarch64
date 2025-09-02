@@ -272,10 +272,15 @@ endif
 ifeq ($(PCI),1)
 SRCS += compat/freebsd/local/pci_if.c \
         compat/freebsd/local/pcib_if.c \
-        freebsd/sys/dev/pci/pci_host_generic.c
+        freebsd/sys/dev/pci/pci_host_generic.c \
+        freebsd/sys/dev/pci/pci_pci.c \
+        freebsd/sys/dev/pci/pci.c
 endif
 
 OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
+
+$(info OBJS: $(OBJS))
+$(info OBJDIR: $(OBJDIR))
 
 .PHONY: all clean
 

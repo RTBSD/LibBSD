@@ -28,6 +28,16 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#if defined(__RTBSD_LIBBSD__)
+#define LIBBSD_FREEBSD
+#define LIBBBSD_FREEBSD_PCI
+#include <bsd_compat.h>
+
+#include <dev/usb/controller/xhcireg.h>
+#include <dev/usb/controller/ehcireg.h>
+#include <dev/usb/controller/ohcireg.h>
+#include <dev/usb/controller/uhcireg.h>
+#else /* __RTBSD_LIBBSD__ */
 #include <sys/cdefs.h>
 #include "opt_acpi.h"
 #include "opt_iommu.h"
@@ -83,6 +93,7 @@
 
 #include "pcib_if.h"
 #include "pci_if.h"
+#endif /* __RTBSD_LIBBSD__ */
 
 #define	PCIR_IS_BIOS(cfg, reg)						\
 	(((cfg)->hdrtype == PCIM_HDRTYPE_NORMAL && reg == PCIR_BIOS) ||	\
@@ -708,7 +719,7 @@ struct pci_devinfo *
 pci_alloc_devinfo_method(device_t dev)
 {
 
-	return (malloc(sizeof(struct pci_devinfo), M_DEVBUF,
+	return (bsd_malloc(sizeof(struct pci_devinfo), M_DEVBUF,
 	    M_WAITOK | M_ZERO));
 }
 
@@ -809,7 +820,7 @@ pci_ea_fill_info(device_t pcib, pcicfgregs *cfg)
 		ptr += 4;
 
 	for (a = 0; a < num_ent; a++) {
-		eae = malloc(sizeof(*eae), M_DEVBUF, M_WAITOK | M_ZERO);
+		eae = bsd_malloc(sizeof(*eae), M_DEVBUF, M_WAITOK | M_ZERO);
 		eae->eae_cfg_offset = cfg->ea.ea_location + ptr;
 
 		/* Read a number of dwords in the entry */
@@ -1141,7 +1152,7 @@ alloc_buffer(void* buffer, size_t element_size, int needed)
 	alloc = roundup2(needed, 8);
 	new_alloc = roundup2(needed + 1, 8);
 	if (alloc != new_alloc) {
-		buffer = reallocf(buffer,
+		buffer = bsd_reallocf(buffer,
 		    new_alloc * element_size, M_DEVBUF, M_WAITOK | M_ZERO);
 	}
 
@@ -1172,10 +1183,10 @@ vpd_read_value(struct vpd_readstate *vrs, int size)
 	char char1;
 	char *value;
 
-	value = malloc(size + 1, M_DEVBUF, M_WAITOK);
+	value = bsd_malloc(size + 1, M_DEVBUF, M_WAITOK);
 	for (i = 0; i < size; i++) {
 		if (vpd_nextbyte(vrs, &char1) != 0) {
-			free(value, M_DEVBUF);
+			bsd_free(value, M_DEVBUF);
 			return (NULL);
 		}
 		value[i] = char1;
@@ -1283,14 +1294,14 @@ vpd_free(struct pcicfg_vpd *vpd)
 {
 	int i;
 
-	free(vpd->vpd_ident, M_DEVBUF);
+	bsd_free(vpd->vpd_ident, M_DEVBUF);
 	for (i = 0; i < vpd->vpd_rocnt; i++)
-		free(vpd->vpd_ros[i].value, M_DEVBUF);
-	free(vpd->vpd_ros, M_DEVBUF);
+		bsd_free(vpd->vpd_ros[i].value, M_DEVBUF);
+	bsd_free(vpd->vpd_ros, M_DEVBUF);
 	vpd->vpd_rocnt = 0;
 	for (i = 0; i < vpd->vpd_wcnt; i++)
-		free(vpd->vpd_w[i].value, M_DEVBUF);
-	free(vpd->vpd_w, M_DEVBUF);
+		bsd_free(vpd->vpd_w[i].value, M_DEVBUF);
+	bsd_free(vpd->vpd_w, M_DEVBUF);
 	vpd->vpd_wcnt = 0;
 }
 
@@ -2015,11 +2026,11 @@ pci_remap_msix_method(device_t dev, device_t child, int count,
 			used[vectors[i] - 1] = true;
 	for (i = 0; i < msix->msix_alloc - 1; i++)
 		if (!used[i] && used[i + 1]) {
-			free(used, M_DEVBUF);
+			bsd_free(used, M_DEVBUF);
 			return (EINVAL);
 		}
 	if (!used[0]) {
-		free(used, M_DEVBUF);
+		bsd_free(used, M_DEVBUF);
 		return (EINVAL);
 	}
 
@@ -2028,13 +2039,13 @@ pci_remap_msix_method(device_t dev, device_t child, int count,
 		if (msix->msix_table[i].mte_vector == 0)
 			continue;
 		if (msix->msix_table[i].mte_handlers > 0) {
-			free(used, M_DEVBUF);
+			bsd_free(used, M_DEVBUF);
 			return (EBUSY);
 		}
 		rle = resource_list_find(&dinfo->resources, SYS_RES_IRQ, i + 1);
 		KASSERT(rle != NULL, ("missing resource"));
 		if (rle->res != NULL) {
-			free(used, M_DEVBUF);
+			bsd_free(used, M_DEVBUF);
 			return (EBUSY);
 		}
 	}
@@ -2050,7 +2061,7 @@ pci_remap_msix_method(device_t dev, device_t child, int count,
 	 * Build the new virtual table keeping track of which vectors are
 	 * used.
 	 */
-	free(msix->msix_table, M_DEVBUF);
+	bsd_free(msix->msix_table, M_DEVBUF);
 	msix->msix_table = mallocarray(count, sizeof(struct msix_table_entry),
 	    M_DEVBUF, M_WAITOK | M_ZERO);
 	for (i = 0; i < count; i++)
@@ -2071,11 +2082,11 @@ pci_remap_msix_method(device_t dev, device_t child, int count,
 		    M_WAITOK);
 		bcopy(msix->msix_vectors, vec, sizeof(struct msix_vector) *
 		    (j + 1));
-		free(msix->msix_vectors, M_DEVBUF);
+		bsd_free(msix->msix_vectors, M_DEVBUF);
 		msix->msix_vectors = vec;
 		msix->msix_alloc = j + 1;
 	}
-	free(used, M_DEVBUF);
+	bsd_free(used, M_DEVBUF);
 
 	/* Map the IRQs onto the rids. */
 	for (i = 0; i < count; i++) {
@@ -2138,14 +2149,14 @@ pci_release_msix(device_t dev, device_t child)
 			continue;
 		resource_list_delete(&dinfo->resources, SYS_RES_IRQ, i + 1);
 	}
-	free(msix->msix_table, M_DEVBUF);
+	bsd_free(msix->msix_table, M_DEVBUF);
 	msix->msix_table_len = 0;
 
 	/* Release the IRQs. */
 	for (i = 0; i < msix->msix_alloc; i++)
 		PCIB_RELEASE_MSIX(device_get_parent(dev), child,
 		    msix->msix_vectors[i].mv_irq);
-	free(msix->msix_vectors, M_DEVBUF);
+	bsd_free(msix->msix_vectors, M_DEVBUF);
 	msix->msix_alloc = 0;
 	return (0);
 }
@@ -2799,10 +2810,10 @@ pci_freecfg(struct pci_devinfo *dinfo)
 		vpd_free(&dinfo->cfg.vpd);
 
 	STAILQ_FOREACH_SAFE(pm, &dinfo->cfg.maps, pm_link, next) {
-		free(pm, M_DEVBUF);
+		bsd_free(pm, M_DEVBUF);
 	}
 	STAILQ_REMOVE(devlist_head, dinfo, pci_devinfo, pci_links);
-	free(dinfo, M_DEVBUF);
+	bsd_free(dinfo, M_DEVBUF);
 
 	/* increment the generation count */
 	pci_generation++;
@@ -3274,7 +3285,7 @@ pci_add_bar(device_t dev, int reg, pci_addr_t value, pci_addr_t size)
 	struct pci_map *pm, *prev;
 
 	dinfo = device_get_ivars(dev);
-	pm = malloc(sizeof(*pm), M_DEVBUF, M_WAITOK | M_ZERO);
+	pm = bsd_malloc(sizeof(*pm), M_DEVBUF, M_WAITOK | M_ZERO);
 	pm->pm_reg = reg;
 	pm->pm_value = value;
 	pm->pm_size = size;
@@ -3564,8 +3575,10 @@ pci_assign_interrupt(device_t bus, device_t dev, int force_route)
 	snprintf(tunable_name, sizeof(tunable_name),
 	    "hw.pci%d.%d.%d.INT%c.irq",
 	    cfg->domain, cfg->bus, cfg->slot, cfg->intpin + 'A' - 1);
+#if !defined(__RTBSD_LIBBSD__)
 	if (TUNABLE_INT_FETCH(tunable_name, &irq) && (irq >= 255 || irq <= 0))
 		irq = PCI_INVALID_IRQ;
+#endif
 
 	/*
 	 * If we didn't get an IRQ via the tunable, then we either use the
@@ -4271,10 +4284,10 @@ pci_rescan_method(device_t dev)
 	if (error)
 		return (error);
 	if (devcount != 0) {
-		unchanged = malloc(devcount * sizeof(device_t), M_TEMP,
+		unchanged = bsd_malloc(devcount * sizeof(device_t), M_TEMP,
 		    M_NOWAIT | M_ZERO);
 		if (unchanged == NULL) {
-			free(devlist, M_TEMP);
+			bsd_free(devlist, M_TEMP);
 			return (ENOMEM);
 		}
 	} else
@@ -4325,13 +4338,13 @@ pci_rescan_method(device_t dev)
 		device_delete_child(dev, devlist[i]);
 	}
 
-	free(devlist, M_TEMP);
+	bsd_free(devlist, M_TEMP);
 	oldcount = devcount;
 
 	/* Try to attach the devices just added. */
 	error = device_get_children(dev, &devlist, &devcount);
 	if (error) {
-		free(unchanged, M_TEMP);
+		bsd_free(unchanged, M_TEMP);
 		return (error);
 	}
 
@@ -4345,8 +4358,8 @@ pci_rescan_method(device_t dev)
 	next_device:;
 	}
 
-	free(unchanged, M_TEMP);
-	free(devlist, M_TEMP);
+	bsd_free(unchanged, M_TEMP);
+	bsd_free(devlist, M_TEMP);
 	return (0);
 #undef REG
 }
@@ -4760,7 +4773,7 @@ pci_resume(device_t dev)
 			BUS_RESUME_CHILD(dev, child);
 		}
 	}
-	free(devlist, M_TEMP);
+	bsd_free(devlist, M_TEMP);
 	return (0);
 }
 
@@ -4810,7 +4823,7 @@ pci_driver_added(device_t dev, driver_t *driver)
 		if (device_probe_and_attach(child) != 0)
 			pci_child_detached(dev, child);
 	}
-	free(devlist, M_TEMP);
+	bsd_free(devlist, M_TEMP);
 }
 
 int
@@ -5119,7 +5132,7 @@ pci_probe_nomatch(device_t dev, device_t child)
 	report = 1;
 	if ((device = pci_describe_device(child)) != NULL) {
 		device_printf(dev, "<%s>", device);
-		free(device, M_DEVBUF);
+		bsd_free(device, M_DEVBUF);
 	} else {
 		/*
 		 * Scan the class/subclass descriptions for a general
@@ -5282,7 +5295,7 @@ pci_describe_device(device_t dev)
 	 * Scan the vendor data looking for this device
 	 */
 	line = pci_vendordata;
-	if ((vp = malloc(80, M_DEVBUF, M_NOWAIT)) == NULL)
+	if ((vp = bsd_malloc(80, M_DEVBUF, M_NOWAIT)) == NULL)
 		goto out;
 	for (;;) {
 		if (pci_describe_parse_line(&line, &vendor, &device, &vp))
@@ -5290,7 +5303,7 @@ pci_describe_device(device_t dev)
 		if (vendor == pci_get_vendor(dev))
 			break;
 	}
-	if ((dp = malloc(80, M_DEVBUF, M_NOWAIT)) == NULL)
+	if ((dp = bsd_malloc(80, M_DEVBUF, M_NOWAIT)) == NULL)
 		goto out;
 	for (;;) {
 		if (pci_describe_parse_line(&line, &vendor, &device, &dp)) {
@@ -5306,14 +5319,14 @@ pci_describe_device(device_t dev)
 	}
 	if (dp[0] == '\0')
 		snprintf(dp, 80, "0x%x", pci_get_device(dev));
-	if ((desc = malloc(strlen(vp) + strlen(dp) + 3, M_DEVBUF, M_NOWAIT)) !=
+	if ((desc = bsd_malloc(strlen(vp) + strlen(dp) + 3, M_DEVBUF, M_NOWAIT)) !=
 	    NULL)
 		sprintf(desc, "%s, %s", vp, dp);
 out:
 	if (vp != NULL)
-		free(vp, M_DEVBUF);
+		bsd_free(vp, M_DEVBUF);
 	if (dp != NULL)
-		free(dp, M_DEVBUF);
+		bsd_free(dp, M_DEVBUF);
 	return(desc);
 }
 
@@ -5441,7 +5454,9 @@ pci_write_ivar(device_t dev, device_t child, int which, uintptr_t value)
 	}
 }
 
+#if !defined(__RTBSD_LIBBSD__)
 #include "opt_ddb.h"
+#endif
 #ifdef DDB
 #include <ddb/ddb.h>
 #include <sys/cons.h>
@@ -6203,23 +6218,31 @@ static int
 pci_modevent(module_t mod, int what, void *arg)
 {
 	static struct cdev *pci_cdev;
+#if !defined(__RTBSD_LIBBSD__)
 	static eventhandler_tag tag;
+#endif
 
 	switch (what) {
 	case MOD_LOAD:
 		STAILQ_INIT(&pci_devq);
 		pci_generation = 0;
+#if !defined(__RTBSD_LIBBSD__)
 		pci_cdev = make_dev(&pcicdev, 0, UID_ROOT, GID_WHEEL, 0644,
 		    "pci");
+#endif
 		pci_load_vendor_data();
+#if !defined(__RTBSD_LIBBSD__)
 		tag = EVENTHANDLER_REGISTER(dev_lookup, pci_lookup, NULL,
 		    1000);
+#endif
 		break;
 
 	case MOD_UNLOAD:
+#if !defined(__RTBSD_LIBBSD__)
 		if (tag != NULL)
 			EVENTHANDLER_DEREGISTER(dev_lookup, tag);
 		destroy_dev(pci_cdev);
+#endif
 		break;
 	}
 

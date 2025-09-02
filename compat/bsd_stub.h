@@ -296,6 +296,7 @@ struct bintime
 #define kmem_free(ptr, sz) bsd_osal_free(ptr)
 #define bsd_malloc(sz, ...) bsd_osal_malloc(sz)
 #define bsd_realloc(ptr, sz, ...) bsd_osal_realloc(ptr, sz)
+#define bsd_reallocf(ptr, sz, ...) bsd_osal_realloc(ptr, sz)
 #define bsd_free(ptr, ...) bsd_osal_free(ptr)
 
 #define kmem_tmpbuf_alloc(sz, ...) bsd_osal_malloc(sz)
@@ -305,6 +306,7 @@ struct bintime
 #define kmem_strdup(str, ...) bsd_osal_strdup(str, NULL)
 
 #define malloc_domainset(sz, ...) bsd_osal_malloc(sz)
+#define mallocarray(numb, sz, ...) bsd_osal_malloc((numb) * (sz))
 
 /* atomic.h */
 /* 原子比较并交换操作 */
@@ -410,6 +412,7 @@ struct sysctl_req
 #define SYSCTL_ADD_U16(...) NULL
 #define SYSCTL_ADD_PROC(...) NULL
 #define SYSCTL_ADD_STRING(...) NULL
+#define SYSCTL_ADD_UINT(...) NULL
 #define sysctl_handle_int(...) EOPNOTSUPP
 #define sysctl_handle_string(...) EOPNOTSUPP
 #define sysctl_ctx_init(ctx) \
@@ -523,6 +526,10 @@ struct selinfo
 #define delay(micro_seconds) 	  bsd_osal_sleep(micro_seconds)
 #define wakeup_one(...)
 #define wakeup(...)
+
+#define	SBT_1MS   bsd_osal_get_tick_rate() / 1000U
+#define mstosbt(ms)	((ms) * bsd_osal_get_tick_rate() / 1000U)
+#define pause_sbt(mesg, sbt, ...) bsd_osal_sleep(sbt)
 
 #define hz bsd_osal_get_tick_rate()
 #define ticks bsd_osal_get_current_tick()
@@ -754,5 +761,16 @@ extern enum arm64_bus arm64_bus_method;
 #define bus_dma_tag_set_domain(...)	 0
 #define bus_dma_tag_create(...)	 0
 #define bus_dma_tag_destroy(...)	 do { } while (0)
+
+/*
+ * Detected virtual machine guest types. The intention is to expand
+ * and/or add to the VM_GUEST_VM type if specific VM functionality is
+ * ever implemented (e.g. vendor-specific paravirtualization features).
+ * Keep in sync with vm_guest_sysctl_names[].
+ */
+enum VM_GUEST { VM_GUEST_NO = 0, VM_GUEST_VM, VM_GUEST_XEN, VM_GUEST_HV,
+		VM_GUEST_VMWARE, VM_GUEST_KVM, VM_GUEST_BHYVE, VM_GUEST_VBOX,
+		VM_GUEST_PARALLELS, VM_GUEST_NVMM, VM_LAST };
+extern int vm_guest;
 
 #endif

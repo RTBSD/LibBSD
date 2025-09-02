@@ -21,6 +21,7 @@ struct thread *curthread;
 struct mtx Giant;
 int errno = 0;
 int smp_started = 0;
+int vm_guest = VM_GUEST_NO;
 #if DEV_ACPI && FDT
 #error "Please define only one of DEV_ACPI or FDT !!!"
 #endif

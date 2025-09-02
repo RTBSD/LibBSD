@@ -30,6 +30,11 @@
  * SUCH DAMAGE.
  */
 
+#if defined(__RTBSD_LIBBSD__)
+#define LIBBSD_FREEBSD
+#define LIBBBSD_FREEBSD_PCI
+#include <bsd_compat.h>
+#else /* __RTBSD_LIBBSD__ */
 #include <sys/cdefs.h>
 /*
  * PCI:PCI bridge support.
@@ -56,6 +61,7 @@
 #include <dev/pci/pcib_private.h>
 
 #include "pcib_if.h"
+#endif /* __RTBSD_LIBBSD__ */
 
 static int		pcib_probe(device_t dev);
 static int		pcib_suspend(device_t dev);
@@ -1625,6 +1631,10 @@ pcib_attach_common(device_t dev)
       CTLFLAG_RD, &sc->bus.sec, 0, "Secondary bus number");
     SYSCTL_ADD_UINT(sctx, SYSCTL_CHILDREN(soid), OID_AUTO, "subbus",
       CTLFLAG_RD, &sc->bus.sub, 0, "Subordinate bus number");
+#if defined(__RTBSD_LIBBSD__)
+	(void)sctx;
+	(void)soid;
+#endif
 
     /*
      * Quirk handling.
