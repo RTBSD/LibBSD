@@ -4,6 +4,22 @@
 #define __WEAK __attribute__((weak))
 #endif
 
+#if DEV_ACPI
+extern const uintptr_t rsdp_addr;
+void *bsd_osal_get_acpi(void)
+{
+    return (void *)rsdp_addr;
+}
+#endif
+
+#if FDT
+extern unsigned char libbsd_dtb[];
+void *bsd_osal_get_fdt(void)
+{
+    return (void *)libbsd_dtb;
+}
+#endif
+
 __WEAK int bsd_osal_init(void) { return 0; }
 
 __WEAK void *bsd_osal_malloc(size_t size) { return 0; }
@@ -33,11 +49,14 @@ __WEAK void bsd_osal_cv_broadcast(bsd_osal_condvar_t c) {}
 __WEAK int bsd_osal_cv_wait(bsd_osal_condvar_t c, uint32_t timeout) { return 0; }
 
 __WEAK void bsd_osal_sx_init(bsd_osal_rwlock_t sx) {}
+__WEAK void bsd_osal_sx_destory(bsd_osal_rwlock_t sx) {}
 __WEAK void bsd_osal_sx_slock(bsd_osal_rwlock_t sx) {}
 __WEAK void bsd_osal_sx_sunlock(bsd_osal_rwlock_t sx) {}
 __WEAK void bsd_osal_sx_xlock(bsd_osal_rwlock_t sx) {}
 __WEAK void bsd_osal_sx_xunlock(bsd_osal_rwlock_t sx) {}
 __WEAK void bsd_osal_sx_assert(bsd_osal_rwlock_t sx, int what) {}
+
+__WEAK int bsd_osal_thread_add(bsd_osal_thread_t t, int priority, bsd_thread_entry_t entry, void *arg) { return 0; }
 
 __WEAK void bsd_osal_sleep(int micro_seconds) {}
 __WEAK uint32_t bsd_osal_get_tick_rate(void) { return 0; }
@@ -66,12 +85,9 @@ __WEAK void bsd_osal_assert(bool expr, const char *func, int line) {}
 __WEAK int bsd_osal_printf(int level, const char *fmt, ...) { return 0; }
 __WEAK int bsd_osal_dev_printf(int level, const char *dev_name, const char *fmt, ...) { return 0; }
 
-__WEAK void *bsd_osal_get_fdt(void) { return 0; }
-__WEAK void *bsd_osal_get_acpi(void) { return 0; }
-
+#ifdef KDB
 __WEAK int bsd_osal_uart_dbg_init(void) {return 0;}
 __WEAK int bsd_osal_uart_dbg_deinit(void) {return 0;}
 __WEAK void bsd_osal_uart_dbg_putc(int c) {}
 __WEAK int bsd_osal_uart_dbg_getc(void) {return -1;}
-
-__WEAK void bsd_osal_icache_sync_range(uintptr_t base, size_t size) {}
+#endif

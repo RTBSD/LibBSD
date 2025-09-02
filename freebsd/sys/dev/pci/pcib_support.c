@@ -26,7 +26,7 @@
 
 #if defined(__RTBSD_LIBBSD__)
 #define LIBBSD_FREEBSD
-#define LIBBBSD_FREEBSD_PCI
+#define LIBBSD_FREEBSD_PCI
 #include <bsd_compat.h>
 #else /* __RTBSD_LIBBSD__ */
 #include <sys/cdefs.h>

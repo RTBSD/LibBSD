@@ -1,0 +1,9 @@
+/* add following section in your linkcmd script */
+.libbsd : {
+    _bsd__start_set_modmetadata_set = .;
+    KEEP(*(.rtbsdroset*))
+    _bsd__stop_set_modmetadata_set = .;
+    _bsd__start_set_sysinit_set = .;
+    KEEP(*(.rtbsdrwset*))
+    _bsd__stop_set_sysinit_set = .;
+} > MEMORY_SPACE

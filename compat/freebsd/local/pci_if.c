@@ -14,7 +14,7 @@
 #ifdef FDT
 #define LIBBSD_FREEBSD_FDT
 #endif
-#ifdef ACPI
+#ifdef DEV_ACPI
 #define LIBBSD_FREEBSD_ACPI
 #endif
 #include <bsd_compat.h>

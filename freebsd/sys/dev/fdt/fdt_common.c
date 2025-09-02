@@ -66,8 +66,10 @@
 #define FDT_REG_CELLS	4
 #define FDT_RANGES_SIZE 48
 
+#if !defined(__RTBSD_LIBBSD__)
 SYSCTL_NODE(_hw, OID_AUTO, fdt, CTLFLAG_RD | CTLFLAG_MPSAFE, 0,
     "Flattened Device Tree");
+#endif
 
 vm_paddr_t fdt_immr_pa;
 vm_offset_t fdt_immr_va;

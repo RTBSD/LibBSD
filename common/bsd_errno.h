@@ -162,4 +162,6 @@
 #endif
 #define EWOULDBLOCK EAGAIN	/* Operation would block */
 
+#define	ERESTART	(-1)		/* restart syscall */
+
 #endif

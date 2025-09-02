@@ -30,7 +30,7 @@
 
 #if defined(__RTBSD_LIBBSD__)
 #define LIBBSD_FREEBSD
-#define LIBBBSD_FREEBSD_PCI
+#define LIBBSD_FREEBSD_PCI
 #include <bsd_compat.h>
 
 #include <dev/usb/controller/xhcireg.h>
@@ -344,8 +344,10 @@ uint32_t pci_numdevs = 0;
 static int pcie_chipset, pcix_chipset;
 
 /* sysctl vars */
+#if !defined(__RTBSD_LIBBSD__)
 SYSCTL_NODE(_hw, OID_AUTO, pci, CTLFLAG_RD | CTLFLAG_MPSAFE, 0,
     "PCI bus tuning parameters");
+#endif
 
 static int pci_enable_io_modes = 1;
 SYSCTL_INT(_hw_pci, OID_AUTO, enable_io_modes, CTLFLAG_RWTUN,
@@ -4634,6 +4636,7 @@ pci_hint_device_unit(device_t dev, device_t child, const char *name, int *unitp)
 	snprintf(me1, sizeof(me1), "pci%u:%u:%u", b, s, f);
 	snprintf(me2, sizeof(me2), "pci%u:%u:%u:%u", d, b, s, f);
 	line = 0;
+#if !defined(__RTBSD_LIBBSD__)
 	cache = dev_wired_cache_init();
 	while (resource_find_dev(&line, name, &unit, "at", NULL) == 0) {
 		resource_string_value(name, unit, "at", &at);
@@ -4647,6 +4650,7 @@ pci_hint_device_unit(device_t dev, device_t child, const char *name, int *unitp)
 		}
 	}
 	dev_wired_cache_fini(cache);
+#endif
 }
 
 static void

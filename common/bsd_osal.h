@@ -31,6 +31,8 @@ void *bsd_osal_realloc(void *ptr, size_t size);
 void bsd_osal_free(void *ptr);
 char *bsd_osal_strdup(const char *str, size_t *lenp);
 
+int bsd_osal_thread_add(bsd_osal_thread_t t, int priority, bsd_thread_entry_t entry, void *arg);
+
 void bsd_osal_callout_init(bsd_osal_callout_t c);
 void bsd_osal_callout_destory(bsd_osal_callout_t c);
 int bsd_osal_callout_reset(bsd_osal_callout_t c, int timeout, bsd_callout_func_t ftn, void *arg);
@@ -53,10 +55,12 @@ void bsd_osal_cv_broadcast(bsd_osal_condvar_t c);
 int bsd_osal_cv_wait(bsd_osal_condvar_t c, uint32_t timeout);
 
 void bsd_osal_sx_init(bsd_osal_rwlock_t sx);
+void bsd_osal_sx_destory(bsd_osal_rwlock_t sx);
 void bsd_osal_sx_slock(bsd_osal_rwlock_t sx);
 void bsd_osal_sx_sunlock(bsd_osal_rwlock_t sx);
 void bsd_osal_sx_xlock(bsd_osal_rwlock_t sx);
 void bsd_osal_sx_xunlock(bsd_osal_rwlock_t sx);
+int bsd_osal_sx_xlocked(bsd_osal_rwlock_t sx);
 void bsd_osal_sx_assert(bsd_osal_rwlock_t sx, int what);
 
 void bsd_osal_sleep(int micro_seconds);
@@ -101,7 +105,5 @@ int bsd_osal_uart_dbg_init(void);
 int bsd_osal_uart_dbg_deinit(void);
 void bsd_osal_uart_dbg_putc(int c);
 int bsd_osal_uart_dbg_getc(void);
-
-void bsd_osal_icache_sync_range(uintptr_t base, size_t size);
 
 #endif

@@ -22,6 +22,7 @@ FDT ?= 0
 ACPI ?= 0
 GDBSTUB ?= 0
 PCI ?= 0
+USB ?= 0
 CFLAGS += -DAARCH64=1
 ifeq ($(FDT),1)
     CFLAGS += -DFDT=1
@@ -34,6 +35,9 @@ ifeq ($(GDBSTUB),1)
 endif
 ifeq ($(PCI),1)
     CFLAGS += -DDEV_PCI=1
+endif
+ifeq ($(USB),1)
+    CFLAGS += -DDEV_USB=1
 endif
 
 # basic
@@ -285,10 +289,42 @@ SRCS += freebsd/sys/dev/pci/pci_host_generic_acpi.c
 endif
 endif
 
-OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
+ifeq ($(USB),1)
+SRCS += compat/freebsd/local/usb_if.c \
+        freebsd/sys/dev/usb/controller/xhci.c \
+        freebsd/sys/dev/usb/controller/generic_xhci.c \
+        freebsd/sys/dev/usb/controller/usb_controller.c \
+        freebsd/sys/dev/usb/quirk/usb_quirk.c
 
-$(info OBJS: $(OBJS))
-$(info OBJDIR: $(OBJDIR))
+SRCS += freebsd/sys/dev/usb/usb_core.c \
+        freebsd/sys/dev/usb/usb_debug.c \
+        freebsd/sys/dev/usb/usb_busdma.c \
+        freebsd/sys/dev/usb/usb_dev.c \
+        freebsd/sys/dev/usb/usb_device.c \
+        freebsd/sys/dev/usb/usb_dynamic.c \
+        freebsd/sys/dev/usb/usb_error.c \
+        freebsd/sys/dev/usb/usb_hub.c \
+        freebsd/sys/dev/usb/usb_mbuf.c \
+        freebsd/sys/dev/usb/usb_msctest.c \
+        freebsd/sys/dev/usb/usb_parse.c \
+        freebsd/sys/dev/usb/usb_process.c \
+        freebsd/sys/dev/usb/usb_lookup.c \
+        freebsd/sys/dev/usb/usb_request.c \
+        freebsd/sys/dev/usb/usb_transfer.c \
+        freebsd/sys/dev/usb/usb_util.c
+
+ifeq ($(FDT),1)
+SRCS += freebsd/sys/dev/usb/controller/generic_xhci_fdt.c
+endif
+ifeq ($(ACPI),1)
+SRCS += freebsd/sys/dev/usb/controller/generic_xhci_acpi.c
+endif
+ifeq ($(PCI),1)
+SRCS += freebsd/sys/dev/usb/controller/xhci_pci.c
+endif
+endif
+
+OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(SRCS))
 
 .PHONY: all clean
 
@@ -304,3 +340,7 @@ $(OBJDIR)/%.o: %.c | $(OBJDIR)
 clean:
 	rm -f $(OBJS) libbsd.a
 	rm -rf $(OBJDIR)
+
+# Debug
+#$(info OBJS: $(OBJS))
+#$(info OBJDIR: $(OBJDIR))

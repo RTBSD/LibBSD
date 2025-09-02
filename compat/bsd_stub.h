@@ -74,6 +74,12 @@ struct bus_dmamap
 };
 typedef struct bus_dmamap *bus_dmamap_t;
 
+#define	PAGE_SHIFT_4K	12
+#define	PAGE_SIZE_4K	(1 << PAGE_SHIFT_4K)
+#define	PAGE_SHIFT	PAGE_SHIFT_4K
+#define	PAGE_SIZE	(1 << PAGE_SHIFT)
+#define	PAGE_MASK	(PAGE_SIZE - 1)
+
 /* netbsd/prop_dictionary.h */
 struct _prop_dictionary
 {
@@ -119,9 +125,14 @@ typedef struct pmf_qual pmf_qual_t;
 #define ACPI_GPIO_XREF 3
 
 /* callout.h */
+typedef void callout_fn_t (void *);
 struct callout
 {
-	void *co;
+	callout_fn_t *c_func;
+	void   *c_arg;
+	struct mtx *mtx;
+	int	flags;
+	int	timeout;
 };
 
 typedef struct callout callout_t;
@@ -139,6 +150,8 @@ typedef struct callout callout_t;
 /* mutex.h */
 struct mtx
 {
+	int	owned;
+	struct mtx *parent;
 	void *mtx_lock;
 };
 
@@ -169,11 +182,14 @@ struct sx
 	void *sx_lock;
 };
 
-#define sx_init(sx, desc) bsd_osal_sx_init(sx)
+#define sx_init(sx, ...) bsd_osal_sx_init(sx)
+#define sx_init_flags(sx, ...) bsd_osal_sx_init(sx)
+#define sx_destroy(sx) bsd_osal_sx_destory(sx)
 #define sx_slock(sx) bsd_osal_sx_slock(sx)
 #define sx_sunlock(sx) bsd_osal_sx_sunlock(sx)
 #define sx_xlock(sx) bsd_osal_sx_xlock(sx)
 #define sx_xunlock(sx) bsd_osal_sx_xunlock(sx)
+#define sx_xlocked(sx)	bsd_osal_sx_xlocked(sx)
 #define sx_assert(sx, what) bsd_osal_sx_assert(sx, what)
 
 /* Flags passed to witness_assert. */
@@ -191,6 +207,13 @@ struct sx
 #define SX_UNLOCKED LA_UNLOCKED
 #define SX_RECURSED LA_RECURSED
 #define SX_NOTRECURSED LA_NOTRECURSED
+
+#define	SA_LOCKED		LA_LOCKED
+#define	SA_SLOCKED		LA_SLOCKED
+#define	SA_XLOCKED		LA_XLOCKED
+#define	SA_UNLOCKED		LA_UNLOCKED
+#define	SA_RECURSED		LA_RECURSED
+#define	SA_NOTRECURSED		LA_NOTRECURSED
 
 #define SX_SYSINIT(...)
 
@@ -227,6 +250,12 @@ struct thread
 	uint32_t td_tid;
 	int td_stopsched;
 };
+
+#define kproc_kthread_add(func, arg, priority, ...)		0U
+#define kthread_suspend_check()
+#define kthread_suspend(thread, suspend)
+#define kthread_exit()
+#define sched_prio(thread, prio)
 
 struct pcb
 {
@@ -719,9 +748,6 @@ extern enum arm64_bus arm64_bus_method;
 
 #define GIANT_REQUIRED mtx_assert(&Giant, MA_OWNED)
 
-/* cpufunc.h */
-#define	cpu_icache_sync_range(a, s)	bsd_osal_icache_sync_range((a), (s))
-
 /* pcpu.h */
 #define	PCPU_GET(member)	0U
 
@@ -779,5 +805,11 @@ extern int vm_guest;
 
 #define intr_alloc_msix(...)  0
 #define intr_release_msix(...) 0
+
+#define	PI_SWI(...) (0)
+
+#define	rebooting 0
+
+#define	WITNESS_WARN(...)
 
 #endif

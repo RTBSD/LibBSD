@@ -1,0 +1,36 @@
+menu "LibBSD Configuration"  
+    config USE_FREEBSD_ACPI
+        bool
+        prompt "Enable FreeBSD(ACPI)"
+        default n
+        help
+            Include FreeBSD ACPI
+
+    config USE_FREEBSD_FDT
+        bool
+        prompt "Enable FreeBSD(FDT)"
+        default n
+        help
+            Include FreeBSD FDT
+
+    config USE_FREEBSD_GDB_STUB
+        bool
+        prompt "Enable FreeBSD(GDB STUB)"
+        default n
+        help
+            Include FreeBSD GDB STUB
+
+    config USE_FREEBSD_PCI
+        bool
+        prompt "Enable FreeBSD(PCI)"
+        default n
+        help
+            Include FreeBSD PCI
+
+    config USE_FREEBSD_USB
+        bool
+        prompt "Enable FreeBSD(USB)"
+        default n
+        help
+            Include FreeBSD USB
+endmenu

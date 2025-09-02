@@ -131,6 +131,13 @@ int bsd_system_init(void)
 	mi_startup();
 	printf("freebsd done\n");
 
+#if KDB
+	dbg_init();
+	kdb_init();
+	printf("debug enabled\n");
+	kdb_enter("bootflags", "Boot flags requested debugger");
+#endif
+
 #if DEV_ACPI
 	printf("netbsd start...\n");
 	err = netbsd_init();
@@ -139,13 +146,6 @@ int bsd_system_init(void)
 		goto err_exit;
 	}
 	printf("netbsd done\n");
-#endif
-
-#if KDB
-	dbg_init();
-	kdb_init();
-	printf("debug enabled\n");
-	kdb_enter("bootflags", "Boot flags requested debugger");
 #endif
 
 err_exit:

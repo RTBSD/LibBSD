@@ -32,7 +32,7 @@
 
 #if defined(__RTBSD_LIBBSD__)
 #define LIBBSD_FREEBSD
-#define LIBBBSD_FREEBSD_PCI
+#define LIBBSD_FREEBSD_PCI
 #include <bsd_compat.h>
 #else /* __RTBSD_LIBBSD__ */
 #include <sys/cdefs.h>
@@ -1593,8 +1593,10 @@ void
 pcib_attach_common(device_t dev)
 {
     struct pcib_softc	*sc;
+#if !defined(__RTBSD_LIBBSD__)
     struct sysctl_ctx_list *sctx;
     struct sysctl_oid	*soid;
+#endif
     int comma;
 
     sc = device_get_softc(dev);
@@ -1618,6 +1620,7 @@ pcib_attach_common(device_t dev)
     sc->pribus = pci_get_bus(dev);
     pci_write_config(dev, PCIR_PRIBUS_1, sc->pribus, 1);
 
+#if !defined(__RTBSD_LIBBSD__)
     /*
      * Setup sysctl reporting nodes
      */
@@ -1631,9 +1634,6 @@ pcib_attach_common(device_t dev)
       CTLFLAG_RD, &sc->bus.sec, 0, "Secondary bus number");
     SYSCTL_ADD_UINT(sctx, SYSCTL_CHILDREN(soid), OID_AUTO, "subbus",
       CTLFLAG_RD, &sc->bus.sub, 0, "Subordinate bus number");
-#if defined(__RTBSD_LIBBSD__)
-	(void)sctx;
-	(void)soid;
 #endif
 
     /*

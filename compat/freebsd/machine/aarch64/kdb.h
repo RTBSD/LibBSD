@@ -47,8 +47,9 @@ int kdb_cpu_clr_hwbreakpoint(vm_offset_t addr, vm_size_t size);
 static __inline void
 kdb_cpu_sync_icache(unsigned char *addr, size_t size)
 {
-
+#if !defined(__RTBSD_LIBBSD__)
 	cpu_icache_sync_range((vm_offset_t)addr, size);
+#endif
 }
 
 static __inline void

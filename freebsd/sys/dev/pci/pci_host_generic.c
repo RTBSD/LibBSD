@@ -32,7 +32,7 @@
 
 #if defined(__RTBSD_LIBBSD__)
 #define LIBBSD_FREEBSD
-#define LIBBBSD_FREEBSD_PCI
+#define LIBBSD_FREEBSD_PCI
 #include <bsd_compat.h>
 #else /* __RTBSD_LIBBSD__ */
 #include <sys/cdefs.h>
@@ -134,6 +134,7 @@ pci_host_generic_core_attach(device_t dev)
 			goto err_resource;
 		}
 #ifdef PCI_UNMAPPED
+#if !defined(__RTBSD_LIBBSD__)
 		resource_init_map_request(&req);
 		req.memattr = VM_MEMATTR_DEVICE_NP;
 		error = bus_map_resource(dev, SYS_RES_MEMORY, sc->res, &req,
@@ -143,6 +144,7 @@ pci_host_generic_core_attach(device_t dev)
 			return (error);
 		}
 		rman_set_mapping(sc->res, &map);
+#endif
 #endif
 	}
 
@@ -663,10 +665,12 @@ generic_pcie_map_resource(device_t dev, device_t child, int type,
 	if (!(rman_get_flags(r) & RF_ACTIVE))
 		return (ENXIO);
 
+#if !defined(__RTBSD_LIBBSD__)
 	resource_init_map_request(&args);
 	error = resource_validate_map_request(r, argsp, &args, &start, &length);
 	if (error)
 		return (error);
+#endif
 
 	range = generic_pcie_containing_range(dev, type, rman_get_start(r),
 	    rman_get_end(r));

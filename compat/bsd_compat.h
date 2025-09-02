@@ -105,7 +105,7 @@ typedef	struct _device	*device_t;
 #include <gdb/gdb_int.h>
 #endif /* LIBBSD_FREEBSD_KDB */
 
-#if defined(LIBBBSD_FREEBSD_PCI) && (DEV_PCI)
+#if defined(LIBBSD_FREEBSD_PCI) && (DEV_PCI)
 #include <sys/pciio.h>
 #include <dev/pci/pcivar.h>
 #include <dev/pci/pcireg.h>
@@ -120,7 +120,33 @@ typedef	struct _device	*device_t;
 #endif /* LIBBSD_FREEBSD_ACPI */
 #include <freebsd/local/pci_if.h>
 #include <freebsd/local/pcib_if.h>
-#endif /* LIBBBSD_FREEBSD_PCI */
+#endif /* LIBBSD_FREEBSD_PCI */
+
+#if defined(LIBBSD_FREEBSD_USB) && (DEV_USB)
+#include <freebsd/local/usb_if.h>
+#include <freebsd/local/usbdevs.h>
+#include <dev/usb/usb_endian.h>
+#include <dev/usb/usb_freebsd.h>
+#include <dev/usb/usb.h>
+#include <dev/usb/usbdi.h>
+#include <dev/usb/usbdi_util.h>
+#include <dev/usb/usb_core.h>
+#include <dev/usb/usb_debug.h>
+#include <dev/usb/usb_busdma.h>
+#include <dev/usb/usb_process.h>
+#include <dev/usb/usb_transfer.h>
+#include <dev/usb/usb_request.h>
+#include <dev/usb/usb_dynamic.h>
+#include <dev/usb/usb_device.h>
+#include <dev/usb/usb_dev.h>
+#include <dev/usb/usb_mbuf.h>
+#include <dev/usb/usb_hub.h>
+#include <dev/usb/usb_util.h>
+#include <dev/usb/quirk/usb_quirk.h>
+#include <dev/usb/usb_controller.h>
+#include <dev/usb/usb_bus.h>
+#endif /* LIBBSD_FREEBSD_USB */
+
 #endif /* LIBBSD_FREEBSD */
 
 #if defined(LIBBSD_NETBSD) /* NetBSD basic compat header files */
