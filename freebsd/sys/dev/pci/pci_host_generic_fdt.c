@@ -209,7 +209,7 @@ parse_pci_mem_ranges(device_t dev, struct generic_pcie_core_softc *sc)
 	nbase_ranges = OF_getproplen(node, "ranges");
 	sc->nranges = nbase_ranges / sizeof(cell_t) /
 	    (parent_addr_cells + pci_addr_cells + size_cells);
-	base_ranges = malloc(nbase_ranges, M_DEVBUF, M_WAITOK);
+	base_ranges = bsd_malloc(nbase_ranges, M_DEVBUF, M_WAITOK);
 	OF_getencprop(node, "ranges", base_ranges, nbase_ranges);
 
 	for (i = 0, j = 0; i < sc->nranges; i++) {
@@ -246,7 +246,7 @@ parse_pci_mem_ranges(device_t dev, struct generic_pcie_core_softc *sc)
 		sc->ranges[i].size = 0;
 	}
 
-	free(base_ranges, M_DEVBUF);
+	bsd_free(base_ranges, M_DEVBUF);
 	return (0);
 }
 
@@ -460,9 +460,9 @@ generic_pcie_ofw_bus_attach(device_t dev)
 			continue;
 
 		/* Allocate and populate devinfo. */
-		di = malloc(sizeof(*di), M_DEVBUF, M_WAITOK | M_ZERO);
+		di = bsd_malloc(sizeof(*di), M_DEVBUF, M_WAITOK | M_ZERO);
 		if (ofw_bus_gen_setup_devinfo(&di->di_dinfo, node) != 0) {
-			free(di, M_DEVBUF);
+			bsd_free(di, M_DEVBUF);
 			continue;
 		}
 		di->func = OFW_PCI_PHYS_HI_FUNCTION(reg[0]);

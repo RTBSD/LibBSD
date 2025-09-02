@@ -24,6 +24,11 @@
  * SUCH DAMAGE.
  */
 
+#if defined(__RTBSD_LIBBSD__)
+#define LIBBSD_FREEBSD
+#define LIBBBSD_FREEBSD_PCI
+#include <bsd_compat.h>
+#else /* __RTBSD_LIBBSD__ */
 #include <sys/cdefs.h>
 /*
  * Support functions for the PCI:PCI bridge driver.  This has to be in a
@@ -45,6 +50,7 @@
 #include <dev/pci/pcib_private.h>
 
 #include "pcib_if.h"
+#endif /* __RTBSD_LIBBSD__ */
 
 int
 pcib_maxfuncs(device_t dev)

@@ -11,7 +11,12 @@
  */
 
 #define LIBBSD_FREEBSD
+#ifdef FDT
 #define LIBBSD_FREEBSD_FDT
+#endif
+#ifdef ACPI
+#define LIBBSD_FREEBSD_ACPI
+#endif
 #include <bsd_compat.h>
 
 static int

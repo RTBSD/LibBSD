@@ -112,6 +112,12 @@ typedef	struct _device	*device_t;
 #include <dev/pci/pci_private.h>
 #include <dev/pci/pcib_private.h>
 #include <dev/pci/pci_host_generic.h>
+#if defined(LIBBSD_FREEBSD_FDT) && (FDT)
+#include <dev/pci/pci_host_generic_fdt.h>
+#endif /* LIBBSD_FREEBSD_FDT */
+#if defined(LIBBSD_FREEBSD_ACPI) && (DEV_ACPI)
+#include <dev/pci/pci_host_generic_acpi.h>
+#endif /* LIBBSD_FREEBSD_ACPI */
 #include <freebsd/local/pci_if.h>
 #include <freebsd/local/pcib_if.h>
 #endif /* LIBBBSD_FREEBSD_PCI */

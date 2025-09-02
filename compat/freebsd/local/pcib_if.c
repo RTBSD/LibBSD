@@ -11,9 +11,14 @@
  */
 
 #define LIBBSD_FREEBSD
+#ifdef FDT
 #define LIBBSD_FREEBSD_FDT
+#endif
+#ifdef DEV_ACPI
+#define LIBBSD_FREEBSD_ACPI
+#endif
+#define LIBBBSD_FREEBSD_PCI
 #include <bsd_compat.h>
-
 
 static int
 null_route_interrupt(device_t pcib, device_t dev, int pin)

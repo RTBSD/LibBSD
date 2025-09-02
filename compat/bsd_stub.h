@@ -773,4 +773,11 @@ enum VM_GUEST { VM_GUEST_NO = 0, VM_GUEST_VM, VM_GUEST_XEN, VM_GUEST_HV,
 		VM_GUEST_PARALLELS, VM_GUEST_NVMM, VM_LAST };
 extern int vm_guest;
 
+#define intr_alloc_msi(...) 0
+#define intr_release_msi(...) 0
+#define intr_map_msi(...)	0
+
+#define intr_alloc_msix(...)  0
+#define intr_release_msix(...) 0
+
 #endif
