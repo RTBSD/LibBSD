@@ -30,6 +30,7 @@ void *bsd_osal_malloc(size_t size);
 void *bsd_osal_realloc(void *ptr, size_t size);
 void bsd_osal_free(void *ptr);
 char *bsd_osal_strdup(const char *str, size_t *lenp);
+void *bsd_osal_aligned(size_t size, size_t alignment, size_t boundary);
 
 int bsd_osal_thread_add(bsd_osal_thread_t t, int priority, bsd_thread_entry_t entry, void *arg);
 

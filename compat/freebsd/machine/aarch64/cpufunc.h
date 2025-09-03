@@ -33,11 +33,44 @@
 #ifndef _MACHINE_CPUFUNC_H_
 #define	_MACHINE_CPUFUNC_H_
 
+#if defined(__RTBSD_LIBBSD__)
+/*
+ * #imm16 values used for BRK instruction generation
+ * 0x401: for compile time BRK instruction
+ */
+#define GDB_COMPILED_DBG_BRK_IMM   0x401
+#define BREAK_INSTR_SIZE           4U
+#define ESR_ELx_BRK64_ISS_COMMENT_MASK 0xFFFF
+#define GDB_INSERT_BRK() \
+	 __asm__ volatile( \
+        "dsb st\n" \
+        "brk %0\n" \
+        "dsb st\n" \
+        : : "I" (GDB_COMPILED_DBG_BRK_IMM));
+#define AARCH64_READ_SYSREG(reg)                          \
+    ({                                                    \
+        uint64_t val;                                     \
+        __asm__ __volatile__("mrs %0," #reg : "=r"(val)); \
+        val;                                              \
+    })
+
+#define GDB_STOPREASON_NONE          0x00
+#define GDB_STOPREASON_WATCHPOINT_RO 0x01
+#define GDB_STOPREASON_WATCHPOINT_WO 0x02
+#define GDB_STOPREASON_WATCHPOINT_RW 0x03
+#define GDB_STOPREASON_BREAKPOINT    0x04
+#define GDB_STOPREASON_STEPPOINT     0x05
+#define GDB_STOPREASON_CTRLC         0x06
+#endif
+
 static __inline void
 breakpoint(void)
 {
-
+#if !defined(__RTBSD_LIBBSD__)
 	__asm("brk #0");
+#else
+	GDB_INSERT_BRK();
+#endif
 }
 
 #ifdef _KERNEL

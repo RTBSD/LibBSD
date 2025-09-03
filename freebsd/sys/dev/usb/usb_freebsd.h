@@ -43,10 +43,11 @@
 #define	USB_HAVE_COMPAT_LINUX 1
 #if !defined(__RTBSD_LIBBSD__)
 #define	USB_HAVE_USER_IO 1
+#define	USB_HAVE_MBUF 1
 #else
 #define	USB_HAVE_USER_IO 0
+#define	USB_HAVE_MBUF 0
 #endif
-#define	USB_HAVE_MBUF 1
 #define	USB_HAVE_TT_SUPPORT 1
 #define	USB_HAVE_POWERD 1
 #define	USB_HAVE_MSCTEST 1

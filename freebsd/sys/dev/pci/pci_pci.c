@@ -313,12 +313,12 @@ pcib_add_window_resources(struct pcib_window *w, struct resource **res,
 	struct resource **newarray;
 	int error, i;
 
-	newarray = malloc(sizeof(struct resource *) * (w->count + count),
+	newarray = bsd_malloc(sizeof(struct resource *) * (w->count + count),
 	    M_DEVBUF, M_WAITOK);
 	if (w->res != NULL)
 		bcopy(w->res, newarray, sizeof(struct resource *) * w->count);
 	bcopy(res, newarray + w->count, sizeof(struct resource *) * count);
-	free(w->res, M_DEVBUF);
+	bsd_free(w->res, M_DEVBUF);
 	w->res = newarray;
 	w->count += count;
 
@@ -413,7 +413,7 @@ pcib_alloc_nonisa_ranges(struct pcib_softc *sc, rman_res_t start, rman_res_t end
 	pcib_walk_nonisa_ranges(start, end, count_ranges, &new_count);
 
 	/* Second, allocate the ranges. */
-	as.res = malloc(sizeof(struct resource *) * new_count, M_DEVBUF,
+	as.res = bsd_malloc(sizeof(struct resource *) * new_count, M_DEVBUF,
 	    M_WAITOK);
 	as.sc = sc;
 	as.count = 0;
@@ -423,14 +423,14 @@ pcib_alloc_nonisa_ranges(struct pcib_softc *sc, rman_res_t start, rman_res_t end
 		for (i = 0; i < as.count; i++)
 			bus_release_resource(sc->dev, SYS_RES_IOPORT,
 			    sc->io.reg, as.res[i]);
-		free(as.res, M_DEVBUF);
+		bsd_free(as.res, M_DEVBUF);
 		return (as.error);
 	}
 	KASSERT(as.count == new_count, ("%s: count mismatch", __func__));
 
 	/* Third, add the ranges to the window. */
 	pcib_add_window_resources(&sc->io, as.res, as.count);
-	free(as.res, M_DEVBUF);
+	bsd_free(as.res, M_DEVBUF);
 	return (0);
 }
 
@@ -449,11 +449,8 @@ pcib_alloc_window(struct pcib_softc *sc, struct pcib_window *w, int type,
 	w->rman.rm_type = RMAN_ARRAY;
 	snprintf(buf, sizeof(buf), "%s %s window",
 	    device_get_nameunit(sc->dev), w->name);
-#if !defined(__RTBSD_LIBBSD__)
-	w->rman.rm_descr = strdup(buf, M_DEVBUF);
-#else
-	w->rman.rm_descr = strdup(buf);
-#endif
+	w->rman.rm_descr = bsd_strdup(buf, M_DEVBUF);
+
 	error = rman_init(&w->rman);
 	if (error)
 		panic("Failed to initialize %s %s rman",
@@ -607,7 +604,7 @@ pcib_release_window(struct pcib_softc *sc, struct pcib_window *w, int type)
 		device_printf(dev, "failed to release %s rman\n", w->name);
 		return;
 	}
-	free(__DECONST(char *, w->rman.rm_descr), M_DEVBUF);
+	bsd_free(__DECONST(char *, w->rman.rm_descr), M_DEVBUF);
 
 	for (i = 0; i < w->count; i++) {
 		error = bus_free_resource(dev, type, w->res[i]);
@@ -616,7 +613,7 @@ pcib_release_window(struct pcib_softc *sc, struct pcib_window *w, int type)
 			    "failed to release %s resource: %d\n", w->name,
 			    error);
 	}
-	free(w->res, M_DEVBUF);
+	bsd_free(w->res, M_DEVBUF);
 }
 
 static void
@@ -660,11 +657,8 @@ pcib_setup_secbus(device_t dev, struct pcib_secbus *bus, int min_count)
 	bus->rman.rm_end = PCI_BUSMAX;
 	bus->rman.rm_type = RMAN_ARRAY;
 	snprintf(buf, sizeof(buf), "%s bus numbers", device_get_nameunit(dev));
-#if !defined(__RTBSD_LIBBSD__)
-	bus->rman.rm_descr = strdup(buf, M_DEVBUF);
-#else
-	bus->rman.rm_descr = strdup(buf);
-#endif
+	bus->rman.rm_descr = bsd_strdup(buf, M_DEVBUF);
+
 	error = rman_init(&bus->rman);
 	if (error)
 		panic("Failed to initialize %s bus number rman",
@@ -716,7 +710,7 @@ pcib_free_secbus(device_t dev, struct pcib_secbus *bus)
 		device_printf(dev, "failed to release bus number rman\n");
 		return;
 	}
-	free(__DECONST(char *, bus->rman.rm_descr), M_DEVBUF);
+	bsd_free(__DECONST(char *, bus->rman.rm_descr), M_DEVBUF);
 
 	error = bus_free_resource(dev, PCI_RES_BUS, bus->res);
 	if (error)
@@ -2571,10 +2565,12 @@ pcib_map_resource(device_t dev, device_t child, int type, struct resource *r,
 	if (!(rman_get_flags(r) & RF_ACTIVE))
 		return (ENXIO);
 
+#if !defined(__RTBSD_LIBBSD__)
 	resource_init_map_request(&args);
 	error = resource_validate_map_request(r, argsp, &args, &start, &length);
 	if (error)
 		return (error);
+#endif
 
 	pres = pcib_find_parent_resource(w, r);
 	if (pres == NULL)

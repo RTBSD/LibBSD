@@ -74,6 +74,11 @@
 #endif
 
 /*
+ * Bus address alignment.
+ */
+#define BUS_SPACE_ALIGNED_POINTER(p, t) ALIGNED_POINTER(p, t)
+
+/*
  * Bus address maxima.
  */
 #define BUS_SPACE_MAXADDR_24BIT	0xffffffU
@@ -82,6 +87,11 @@
 #define BUS_SPACE_MAXSIZE_24BIT	0xffffffU
 #define BUS_SPACE_MAXSIZE_32BIT	0xffffffffU
 #define BUS_SPACE_MAXSIZE 	UINTPTR_MAX
+
+#define	BUS_SPACE_MAP_CACHEABLE		0x01
+#define	BUS_SPACE_MAP_LINEAR		0x02
+#define	BUS_SPACE_MAP_PREFETCHABLE	0x04
+#define	BUS_SPACE_MAP_NONPOSTED		0x08
 
 /*
  * Bus access.
@@ -94,6 +104,18 @@
  */
 #define	BUS_SPACE_BARRIER_READ	0x01		/* force read barrier */
 #define	BUS_SPACE_BARRIER_WRITE	0x02		/* force write barrier */
+
+/*
+ * Bus address and size types
+ */
+typedef uintptr_t bus_addr_t;
+typedef uintptr_t bus_size_t;
+
+/*
+ * Access methods for bus resources and address space.
+ */
+typedef	int bus_space_tag_t;
+typedef	uintptr_t bus_space_handle_t;
 
 /*
  * Map a region of device bus space into CPU virtual address space.

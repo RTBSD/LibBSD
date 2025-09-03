@@ -2152,7 +2152,7 @@ device_set_desc_copy(device_t dev, const char *desc)
 #if !defined(__RTBSD_LIBBSD__)
 	buf = strdup_flags(desc, M_BUS, M_NOWAIT);
 #else /* __RTBSD_LIBBSD__ */
-	buf = strdup(desc);
+	buf = bsd_strdup(desc);
 #endif /* __RTBSD_LIBBSD__ */
 	device_set_desc_internal(dev, buf, true);
 }

@@ -52,9 +52,14 @@ kdb_cpu_sync_icache(unsigned char *addr, size_t size)
 #endif
 }
 
+#if !defined(__RTBSD_LIBBSD__)
 static __inline void
 kdb_cpu_trap(int type, int code)
 {
 }
+#else
+void
+kdb_cpu_trap(int type, int code);
+#endif
 
 #endif /* _MACHINE_KDB_H_ */

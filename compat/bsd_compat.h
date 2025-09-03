@@ -50,18 +50,19 @@ typedef	struct _device	*device_t;
 #include <sys/linker_set.h>
 #include <sys/kernel.h>
 #include <sys/module.h>
-#include <sys/bus.h>
-#include <sys/_bus_dma.h>
-#include <sys/rman.h>
-#include <freebsd/local/bus_if.h>
-#include <freebsd/local/device_if.h>
-#if (AARCH64)
+/* #if defined(AARCH64) */
 #include <freebsd/machine/aarch64/bus.h>
+#include <sys/bus_dma.h>
+#include <freebsd/kshim/bsd_bus_dma.h>
+#include <sys/bus.h>
 #include <freebsd/machine/aarch64/resource.h>
 #include <freebsd/machine/aarch64/intr.h>
 #include <freebsd/machine/aarch64/armreg.h>
 #include <freebsd/machine/aarch64/cpufunc.h>
-#endif
+/* #endif */
+#include <sys/rman.h>
+#include <freebsd/local/bus_if.h>
+#include <freebsd/local/device_if.h>
 
 #if defined(LIBBSD_FREEBSD_FDT) && (FDT) /* FreeBSD compat header files for FDT */
 #include <dev/ofw/openfirm.h>

@@ -103,7 +103,7 @@ struct thread *kdb_thr_next(struct thread *);
 int	kdb_thr_select(struct thread *);
 int	kdb_trap(int, int, struct trapframe *);
 #else
-int	kdb_trap(int, int, void *);
+int	kdb_trap(void *);
 #endif
 
 /*

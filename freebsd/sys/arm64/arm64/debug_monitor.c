@@ -203,6 +203,13 @@ kdb_cpu_set_singlestep(void)
 	KASSERT((READ_SPECIALREG(daif) & PSR_D) == PSR_D,
 	    ("%s: debug exceptions are not masked", __func__));
 
+#if defined(__RTBSD_LIBBSD__)
+	if (kernel_monitor.compiled_brk_process) {
+		kdb_frame->tf_elr += BREAK_INSTR_SIZE;
+		kernel_monitor.compiled_brk_process = false;
+	}
+#endif
+
 	kdb_frame->tf_spsr |= PSR_SS;
 
 	/*
@@ -233,6 +240,13 @@ kdb_cpu_clear_singlestep(void)
 
 	KASSERT((READ_SPECIALREG(daif) & PSR_D) == PSR_D,
 	    ("%s: debug exceptions are not masked", __func__));
+
+#if defined(__RTBSD_LIBBSD__)
+	if (kernel_monitor.compiled_brk_process) {
+		kdb_frame->tf_elr += BREAK_INSTR_SIZE;
+		kernel_monitor.compiled_brk_process = false;
+	}
+#endif
 
 	kdb_frame->tf_spsr &= ~PSR_DAIF;
 	kdb_frame->tf_spsr |= kernel_monitor.dbg_flags & PSR_DAIF;
@@ -610,6 +624,18 @@ dbg_init(void)
 	dbg_monitor_init();
 
 	/* TODO: Eventually will need to initialize debug registers here. */
+}
+
+void
+kdb_cpu_trap(int type, int code)
+{
+	uint64_t esr, ec, iss;
+	esr = AARCH64_READ_SYSREG(esr_el1);
+	ec = (esr >> 26) & 0x3f;
+	iss = esr & ESR_ELx_BRK64_ISS_COMMENT_MASK;
+	if (iss == GDB_COMPILED_DBG_BRK_IMM) {
+		kernel_monitor.compiled_brk_process = true;
+	}
 }
 #endif
 

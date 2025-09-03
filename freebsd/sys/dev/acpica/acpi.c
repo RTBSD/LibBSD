@@ -4625,11 +4625,7 @@ acpi_parse_interfaces(char *str, struct acpi_interface *iface)
 	len = strlen(p);
 	if (len == 0)
 		return (0);
-#if !defined(__RTBSD_LIBBSD__)
-	p = strdup(p, M_TEMP);
-#else
-	p = strdup(p);
-#endif
+	p = bsd_strdup(p, M_TEMP);
 	for (i = 0; i < len; i++)
 		if (p[i] == ',')
 			p[i] = '\0';

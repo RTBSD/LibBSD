@@ -779,7 +779,7 @@ int
 kdb_trap(int type, int code, struct trapframe *tf)
 #else
 int
-kdb_trap(int type, int code, void *tf)
+kdb_trap(void *arg)
 #endif
 {
 #ifdef SMP
@@ -789,6 +789,30 @@ kdb_trap(int type, int code, void *tf)
 	register_t intr;
 	int handled;
 	int did_stop_cpus;
+#if defined(__RTBSD_LIBBSD__)
+	struct trapframe *tf = arg;
+	int type;
+	int code; 
+	uint64_t esr;
+
+	/* Read the esr register to get the exception details */
+	esr = AARCH64_READ_SYSREG(esr_el1);
+
+	type = (esr >> 26) & 0x3f;
+	switch (type)
+	{
+		case EXCP_BRK:
+		case EXCP_BRKPT_EL1:
+			code = GDB_STOPREASON_BREAKPOINT;
+			break;
+		case EXCP_WATCHPT_EL1:
+			code = GDB_STOPREASON_WATCHPOINT_RW;
+			break;
+		case EXCP_SOFTSTP_EL1:
+			code = GDB_STOPREASON_STEPPOINT;
+			break;
+	}
+#endif
 
 	be = kdb_dbbe;
 	if (be == NULL || be->dbbe_trap == NULL)

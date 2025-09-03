@@ -112,6 +112,13 @@ static void mi_startup(void)
 			continue; /* skip dummy task(s)*/
 
 		/* Call function */
+		if (module_register_init == *(sip->func)) {
+			bsd_osal_printf(LIBBSD_PRINT_DEBUG, "modinstall:%s(%p)\n", 
+				((const moduledata_t *)(sip->udata))->name,
+				((const moduledata_t *)(sip->udata))->evhand);
+		} else {
+			bsd_osal_printf(LIBBSD_PRINT_DEBUG, "sysinit:0x%lx\n", *(sip->func));
+		}
 		(*(sip->func))(sip->udata);
 	}
 
@@ -128,15 +135,18 @@ int bsd_system_init(void)
 	{
 		goto err_exit;
 	}
-	mi_startup();
-	printf("freebsd done\n");
 
 #if KDB
 	dbg_init();
 	kdb_init();
 	printf("debug enabled\n");
+#if IMM_BRK
 	kdb_enter("bootflags", "Boot flags requested debugger");
 #endif
+#endif
+
+	mi_startup();
+	printf("freebsd done\n");
 
 #if DEV_ACPI
 	printf("netbsd start...\n");
@@ -175,9 +185,14 @@ int bsd_display_fdt_table(void)
 #endif
 
 #if KDB
-extern int kdb_trap(int, int, void *);
-int bsd_kdb_trap(int type, int code, void *trapframe)
+extern int kdb_trap(void *);
+int bsd_kdb_trap(void *trapframe)
 {
-	return kdb_trap(type, code, trapframe);
+	return kdb_trap(trapframe);
+}
+
+void bsd_kdb_brk(void)
+{
+	kdb_enter("usr breakpoint", "enter debugger");
 }
 #endif

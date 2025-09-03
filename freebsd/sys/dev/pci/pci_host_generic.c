@@ -134,7 +134,6 @@ pci_host_generic_core_attach(device_t dev)
 			goto err_resource;
 		}
 #ifdef PCI_UNMAPPED
-#if !defined(__RTBSD_LIBBSD__)
 		resource_init_map_request(&req);
 		req.memattr = VM_MEMATTR_DEVICE_NP;
 		error = bus_map_resource(dev, SYS_RES_MEMORY, sc->res, &req,
@@ -145,36 +144,23 @@ pci_host_generic_core_attach(device_t dev)
 		}
 		rman_set_mapping(sc->res, &map);
 #endif
-#endif
 	}
 
 	sc->has_pmem = false;
 	sc->pmem_rman.rm_type = RMAN_ARRAY;
 	snprintf(buf, sizeof(buf), "%s prefetch window",
 	    device_get_nameunit(dev));
-#if !defined(__RTBSD_LIBBSD__)
-	sc->pmem_rman.rm_descr = strdup(buf, M_DEVBUF);
-#else
-	sc->pmem_rman.rm_descr = strdup(buf);
-#endif
+	sc->pmem_rman.rm_descr = bsd_strdup(buf, M_DEVBUF);
 
 	sc->mem_rman.rm_type = RMAN_ARRAY;
 	snprintf(buf, sizeof(buf), "%s memory window",
 	    device_get_nameunit(dev));
-#if !defined(__RTBSD_LIBBSD__)
-	sc->mem_rman.rm_descr = strdup(buf, M_DEVBUF);
-#else
-	sc->mem_rman.rm_descr = strdup(buf);
-#endif
+	sc->mem_rman.rm_descr = bsd_strdup(buf, M_DEVBUF);
 
 	sc->io_rman.rm_type = RMAN_ARRAY;
 	snprintf(buf, sizeof(buf), "%s I/O port window",
 	    device_get_nameunit(dev));
-#if !defined(__RTBSD_LIBBSD__)
-	sc->io_rman.rm_descr = strdup(buf, M_DEVBUF);
-#else
-	sc->io_rman.rm_descr = strdup(buf);
-#endif
+	sc->io_rman.rm_descr = bsd_strdup(buf, M_DEVBUF);
 
 	/* Initialize rman and allocate memory regions */
 	error = rman_init(&sc->pmem_rman);

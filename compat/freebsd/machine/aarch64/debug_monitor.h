@@ -41,6 +41,9 @@ struct debug_monitor_state {
 	uint64_t	dbg_bvr[DBG_BRP_MAX];
 	uint64_t	dbg_wcr[DBG_WRP_MAX];
 	uint64_t	dbg_wvr[DBG_WRP_MAX];
+#if defined(__RTBSD_LIBBSD__)
+	int   compiled_brk_process;
+#endif
 };
 
 #ifdef _KERNEL

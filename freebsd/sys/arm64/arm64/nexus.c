@@ -362,9 +362,9 @@ nexus_activate_resource_flags(device_t bus, device_t child, int type, int rid,
 				resource_int_value(device_get_name(child),
 				    device_get_unit(child), "force_nonposted",
 				    &use_np);
-#endif
 			if (use_np)
 				args.memattr = VM_MEMATTR_DEVICE_NP;
+#endif
 			err = nexus_map_resource(bus, child, type, r, &args,
 			    &map);
 			if (err != 0) {

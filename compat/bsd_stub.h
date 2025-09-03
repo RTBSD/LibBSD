@@ -17,62 +17,12 @@ typedef uintptr_t rman_res_t;
 typedef void *pci_chipset_tag_t;
 typedef void *isa_chipset_tag_t;
 
-/*
- * Bus address and size types
- */
-typedef uintptr_t bus_addr_t;
-typedef uintptr_t bus_size_t;
-
-/*
- * Access methods for bus resources and address space.
- */
-typedef uintptr_t bus_space_tag_t;
-typedef uintptr_t bus_space_handle_t;
-
-#define BUS_SPACE_MAP_CACHEABLE 0x01
-#define BUS_SPACE_MAP_LINEAR 0x02
-#define BUS_SPACE_MAP_PREFETCHABLE 0x04
-#define BUS_SPACE_MAP_NONPOSTED 0x08
-
-/* Memory attribute configuration. */
-#define VM_MEMATTR_DEVICE_nGnRnE 0
-#define VM_MEMATTR_UNCACHEABLE 1
-#define VM_MEMATTR_WRITE_BACK 2
-#define VM_MEMATTR_WRITE_THROUGH 3
-#define VM_MEMATTR_DEVICE_nGnRE 4
-
-#define VM_MEMATTR_DEVICE VM_MEMATTR_DEVICE_nGnRE
-#define VM_MEMATTR_DEVICE_NP VM_MEMATTR_DEVICE_nGnRnE
-
 enum arm64_bus
 {
 	ARM64_BUS_NONE,
 	ARM64_BUS_FDT,
 	ARM64_BUS_ACPI,
 };
-
-/*
- *	bus_dma_tag_t
- *
- *	A machine-dependent opaque type describing the characteristics
- *	of how to perform DMA mappings.  This structure encapsultes
- *	information concerning address and alignment restrictions, number
- *	of S/G segments, amount of data per S/G segment, etc.
- */
-struct bus_dma_tag
-{
-};
-typedef struct bus_dma_tag *bus_dma_tag_t;
-
-/*
- *	bus_dmamap_t
- *
- *	DMA mapping instance information.
- */
-struct bus_dmamap
-{
-};
-typedef struct bus_dmamap *bus_dmamap_t;
 
 #define	PAGE_SHIFT_4K	12
 #define	PAGE_SIZE_4K	(1 << PAGE_SHIFT_4K)
@@ -327,6 +277,7 @@ struct bintime
 #define bsd_realloc(ptr, sz, ...) bsd_osal_realloc(ptr, sz)
 #define bsd_reallocf(ptr, sz, ...) bsd_osal_realloc(ptr, sz)
 #define bsd_free(ptr, ...) bsd_osal_free(ptr)
+#define bsd_strdup(str, ...)	bsd_osal_strdup(str, NULL)
 
 #define kmem_tmpbuf_alloc(sz, ...) bsd_osal_malloc(sz)
 #define kmem_tmpbuf_free(ptr, ...) bsd_osal_free(ptr)
@@ -773,20 +724,6 @@ extern enum arm64_bus arm64_bus_method;
 	((x) - 'a' + 1) : (((x) - 'A' + 1) & 0x7f))
 
 #define	__read_frequently
-
-#define	BUS_DMA_WAITOK		0x00	/* safe to sleep (pseudo-flag) */
-#define	BUS_DMA_NOWAIT		0x01	/* not safe to sleep */
-#define	BUS_DMA_ALLOCNOW	0x02	/* perform resource allocation now */
-#define	BUS_DMA_COHERENT	0x04	/* hint: map memory in a coherent way */
-#define	BUS_DMA_ZERO		0x08	/* allocate zero'ed memory */
-#define	BUS_DMA_BUS1		0x10	/* placeholders for bus functions... */
-#define	BUS_DMA_BUS2		0x20
-#define	BUS_DMA_BUS3		0x40
-#define	BUS_DMA_BUS4		0x80
-
-#define bus_dma_tag_set_domain(...)	 0
-#define bus_dma_tag_create(...)	 0
-#define bus_dma_tag_destroy(...)	 do { } while (0)
 
 /*
  * Detected virtual machine guest types. The intention is to expand

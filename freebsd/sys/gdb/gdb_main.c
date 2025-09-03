@@ -676,6 +676,7 @@ gdb_z_insert(void)
 		error = kdb_cpu_set_watchpoint((vm_offset_t)addr,
 		    (vm_size_t)length, KDB_DBG_ACCESS_RW);
 		break;
+#if !defined(__RTBSD_LIBBSD__)
 	case '1': /* hardware breakpoint */
 		error = kdb_cpu_set_hwbreakpoint((vm_offset_t)addr,
 		    (vm_size_t)length);
@@ -684,6 +685,16 @@ gdb_z_insert(void)
 		/* Not implemented. */
 		gdb_tx_empty();
 		return;
+#else
+	case '0': /* software breakpoint (just use as hardware breakpoint) */
+		/* Not implemented. */
+		/* gdb_tx_empty();
+		return; */
+	case '1': /* hardware breakpoint */
+		error = kdb_cpu_set_hwbreakpoint((vm_offset_t)addr,
+		    (vm_size_t)length);
+		break;
+#endif
 	default:
 		error = EINVAL;
 		break;
@@ -723,6 +734,7 @@ gdb_z_remove(void)
 		error = kdb_cpu_clr_watchpoint((vm_offset_t)addr,
 		    (vm_size_t)length);
 		break;
+#if !defined(__RTBSD_LIBBSD__)
 	case '1': /* hardware breakpoint */
 		error = kdb_cpu_clr_hwbreakpoint((vm_offset_t)addr,
 		    (vm_size_t)length);
@@ -731,6 +743,16 @@ gdb_z_remove(void)
 		/* Not implemented. */
 		gdb_tx_empty();
 		return;
+#else
+	case '0': /* software breakpoint (just use as hardware breakpoint) */
+		/* Not implemented. */
+		/* gdb_tx_empty();
+		return; */
+	case '1': /* hardware breakpoint */
+		error = kdb_cpu_clr_hwbreakpoint((vm_offset_t)addr,
+		    (vm_size_t)length);
+		break;
+#endif
 	default:
 		error = EINVAL;
 		break;
@@ -936,7 +958,6 @@ gdb_trap(int type, int code)
 			gdb_tx_ok();
 			break;
 		}
-#if !defined(__RTBSD_LIBBSD__)
 		case 'q':	/* General query. */
 			if (gdb_rx_equal("C")) {
 				gdb_tx_begin('Q');
@@ -946,12 +967,24 @@ gdb_trap(int type, int code)
 			} else if (gdb_rx_equal("Supported")) {
 				gdb_do_qsupported(&host_features);
 			} else if (gdb_rx_equal("fThreadInfo")) {
+#if !defined(__RTBSD_LIBBSD__)
 				thr_iter = kdb_thr_first();
 				gdb_do_threadinfo(&thr_iter);
+#else
+				gdb_tx_empty();
+#endif
 			} else if (gdb_rx_equal("sThreadInfo")) {
+#if !defined(__RTBSD_LIBBSD__)
 				gdb_do_threadinfo(&thr_iter);
+#else
+				gdb_tx_empty();
+#endif
 			} else if (gdb_rx_equal("Xfer:")) {
+#if !defined(__RTBSD_LIBBSD__)
 				do_qXfer();
+#else
+				gdb_tx_err(0);
+#endif
 			} else if (gdb_rx_equal("Search:memory:")) {
 				gdb_do_mem_search();
 #ifdef __powerpc__
@@ -961,6 +994,7 @@ gdb_trap(int type, int code)
 			} else if (!gdb_cpu_query())
 				gdb_tx_empty();
 			break;
+#if !defined(__RTBSD_LIBBSD__)
 		case 'Q':
 			if (gdb_rx_equal("StartNoAckMode")) {
 				if ((gdb_cur->gdb_dbfeatures &

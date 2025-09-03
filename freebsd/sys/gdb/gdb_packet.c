@@ -288,7 +288,7 @@ gdb_tx_end(void)
 	int runlen;
 	unsigned char c, cksum;
 
-	printf("GDB: put '%s'\n", gdb_txbuf);
+	/* printf("GDB: put '%s'\n", gdb_txbuf); */
 	do {
 		if (gdb_cur->gdb_sendpacket != NULL) {
 			gdb_tx_sendpacket();

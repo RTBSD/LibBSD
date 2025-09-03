@@ -2544,33 +2544,21 @@ usb_set_device_strings(struct usb_device *udev)
 	/* get serial number string */
 	usbd_req_get_string_any(udev, NULL, temp_ptr, temp_size,
 	    udev->ddesc.iSerialNumber);
-#if !defined(__RTBSD_LIBBSD__)
-	udev->serial = strdup(temp_ptr, M_USB);
-#else
-	udev->serial = strdup(temp_ptr);
-#endif
+	udev->serial = bsd_strdup(temp_ptr, M_USB);
 
 	/* get manufacturer string */
 	usbd_req_get_string_any(udev, NULL, temp_ptr, temp_size,
 	    udev->ddesc.iManufacturer);
 	usb_trim_spaces(temp_ptr);
 	if (temp_ptr[0] != '\0')
-#if !defined(__RTBSD_LIBBSD__)
-		udev->manufacturer = strdup(temp_ptr, M_USB);
-#else
-		udev->manufacturer = strdup(temp_ptr);
-#endif
+		udev->manufacturer = bsd_strdup(temp_ptr, M_USB);
 
 	/* get product string */
 	usbd_req_get_string_any(udev, NULL, temp_ptr, temp_size,
 	    udev->ddesc.iProduct);
 	usb_trim_spaces(temp_ptr);
 	if (temp_ptr[0] != '\0')
-#if !defined(__RTBSD_LIBBSD__)
-		udev->product = strdup(temp_ptr, M_USB);
-#else
-		udev->product = strdup(temp_ptr);
-#endif
+		udev->product = bsd_strdup(temp_ptr, M_USB);
 
 #ifdef USB_VERBOSE
 	if (udev->manufacturer == NULL || udev->product == NULL) {
@@ -2583,12 +2571,12 @@ usb_set_device_strings(struct usb_device *udev)
 		if (kdp->vendorname != NULL) {
 			/* XXX should use pointer to knowndevs string */
 			if (udev->manufacturer == NULL) {
-				udev->manufacturer = strdup(kdp->vendorname,
+				udev->manufacturer = bsd_strdup(kdp->vendorname,
 				    M_USB);
 			}
 			if (udev->product == NULL &&
 			    (kdp->flags & USB_KNOWNDEV_NOPROD) == 0) {
-				udev->product = strdup(kdp->productname,
+				udev->product = bsd_strdup(kdp->productname,
 				    M_USB);
 			}
 		}
@@ -2597,19 +2585,11 @@ usb_set_device_strings(struct usb_device *udev)
 	/* Provide default strings if none were found */
 	if (udev->manufacturer == NULL) {
 		snprintf(temp_ptr, temp_size, "vendor 0x%04x", vendor_id);
-#if !defined(__RTBSD_LIBBSD__)
-		udev->manufacturer = strdup(temp_ptr, M_USB);
-#else
-		udev->manufacturer = strdup(temp_ptr);
-#endif
+		udev->manufacturer = bsd_strdup(temp_ptr, M_USB);
 	}
 	if (udev->product == NULL) {
 		snprintf(temp_ptr, temp_size, "product 0x%04x", product_id);
-#if !defined(__RTBSD_LIBBSD__)
-		udev->product = strdup(temp_ptr, M_USB);
-#else
-		udev->product = strdup(temp_ptr);
-#endif
+		udev->product = bsd_strdup(temp_ptr, M_USB);
 	}
 
 	if (do_unlock)
@@ -3079,11 +3059,7 @@ usbd_set_pnpinfo(struct usb_device *udev, uint8_t iface_index, const char *pnpin
 	if (pnpinfo == NULL || pnpinfo[0] == 0)
 		return (0);		/* success */
 
-#if !defined(__RTBSD_LIBBSD__)
-	iface->pnpinfo = strdup(pnpinfo, M_USBDEV);
-#else
-	iface->pnpinfo = strdup(pnpinfo);
-#endif
+	iface->pnpinfo = bsd_strdup(pnpinfo, M_USBDEV);
 	if (iface->pnpinfo == NULL)
 		return (USB_ERR_NOMEM);
 

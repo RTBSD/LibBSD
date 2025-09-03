@@ -658,13 +658,8 @@ linker_make_file(const char *pathname, linker_class_t lc)
 	lf->refs = 1;
 	lf->userrefs = 0;
 	lf->flags = 0;
-#if !defined(__RTBSD_LIBBSD__)
-	lf->filename = strdup(filename, M_LINKER);
-	lf->pathname = strdup(pathname, M_LINKER);
-#else
-	lf->filename = strdup(filename);
-	lf->pathname = strdup(pathname);
-#endif
+	lf->filename = bsd_strdup(filename, M_LINKER);
+	lf->pathname = bsd_strdup(pathname, M_LINKER);
 	LINKER_GET_NEXT_FILE_ID(lf->id);
 	lf->ndeps = 0;
 	lf->deps = NULL;
@@ -2115,11 +2110,7 @@ linker_search_kld(const char *name)
 
 	/* qualified at all? */
 	if (strchr(name, '/'))
-#if !defined(__RTBSD_LIBBSD__)
-		return (strdup(name, M_LINKER));
-#else
-		return (strdup(name));
-#endif
+		return (bsd_strdup(name, M_LINKER));
 
 	/* traverse the linker path */
 	len = strlen(name);
@@ -2231,7 +2222,7 @@ linker_load_module(const char *kldname, const char *modname,
 		if (!linker_root_mounted())
 			return (ENXIO);
 		if (kldname != NULL)
-			pathname = strdup(kldname, M_LINKER);
+			pathname = bsd_strdup(kldname, M_LINKER);
 		else
 			/*
 			 * Need to find a KLD with required module

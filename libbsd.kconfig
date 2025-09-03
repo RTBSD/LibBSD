@@ -6,6 +6,13 @@ menu "LibBSD Configuration"
         help
             Include FreeBSD ACPI
 
+    config USE_NETBSD_ACPI
+        bool
+        prompt "Enable NetBSD(ACPI)"
+        default n
+        help
+            Include NetBSD ACPI
+
     config USE_FREEBSD_FDT
         bool
         prompt "Enable FreeBSD(FDT)"

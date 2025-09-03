@@ -26,6 +26,7 @@ __WEAK void *bsd_osal_malloc(size_t size) { return 0; }
 __WEAK void *bsd_osal_realloc(void *ptr, size_t size) { return 0; }
 __WEAK void bsd_osal_free(void *ptr) {}
 __WEAK char *bsd_osal_strdup(const char *str, size_t *lenp) { return 0; }
+__WEAK void *bsd_osal_aligned(size_t size, size_t alignment, size_t boundary) { return 0; }
 
 __WEAK void bsd_osal_callout_init(bsd_osal_callout_t c) {}
 __WEAK void bsd_osal_callout_destory(bsd_osal_callout_t c) {}
