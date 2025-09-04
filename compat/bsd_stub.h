@@ -52,6 +52,9 @@ typedef struct pmf_qual pmf_qual_t;
 #define pmf_system_bus_resume(...) 0U
 #define pmf_system_bus_resume(...) 0U
 
+struct _cpuset {};
+typedef struct _cpuset cpuset_t;
+
 /* acpi.h */
 #define acpi_md_pdc(...) 0U
 #define acpi_md_OsDisableInterrupt()
@@ -360,10 +363,18 @@ struct bintime
 #define preload_fetch_addr(...) NULL
 #define preload_fetch_size(...) 0U
 
+/* malloc.h */
+struct malloc_type
+{
+};
+#define MALLOC_DEFINE(type, shortdesc, longdesc) struct malloc_type type[1] __attribute__((unused)) = {};
+#define MALLOC_DECLARE(type) extern struct malloc_type type[1]
+
 /* netbsd/libkern.h */
 int pmatch(const char *, const char *, const char **);
 void *memmem(const void *l, size_t l_len, const void *s, size_t s_len);
 char *strchrnul(const char *p, int ch);
+int asprintf(char **buf, struct malloc_type *mtp, const char *format, ...);
 
 /* sysctl.h */
 struct sysctl_ctx_list
@@ -442,12 +453,6 @@ struct sysctlnode
 #define EVENTHANDLER_INVOKE(...)
 #define EVENTHANDLER_REGISTER(...)
 
-/* malloc.h */
-struct malloc_type
-{
-};
-#define MALLOC_DEFINE(type, shortdesc, longdesc) struct malloc_type type[1] __attribute__((unused)) = {};
-#define MALLOC_DECLARE(type) extern struct malloc_type type[1]
 
 /* module.h */
 /* Commands passed to module control routine. */

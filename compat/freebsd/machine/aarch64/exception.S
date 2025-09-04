@@ -23,6 +23,10 @@
 .globl bsd_debug_exception_handler
 .global rtos_sync_exception_handler
 
+.section .vectors, "a"
+rtos_sync_exception_handler:
+    .quad SynchronousInterruptHandler
+
 /*
  * This is limited to 28 instructions as it's placed in the exception vector
  * slot that is 32 instructions long. We need one for the branch, and three

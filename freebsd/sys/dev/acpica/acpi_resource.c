@@ -29,7 +29,7 @@
 #define LIBBSD_FREEBSD
 #define LIBBSD_FREEBSD_ACPI
 #include <bsd_compat.h>
-#else
+#else /* __RTBSD_LIBBSD__ */
 #include <sys/cdefs.h>
 #include "opt_acpi.h"
 #include <sys/param.h>
@@ -54,7 +54,7 @@
 #ifdef INTRNG
 #include "acpi_bus_if.h"
 #endif
-#endif
+#endif /* __RTBSD_LIBBSD__ */
 
 /* Hooks for the ACPI CA debugging infrastructure */
 #define _COMPONENT	ACPI_BUS

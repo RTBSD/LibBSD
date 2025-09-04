@@ -118,6 +118,9 @@ typedef	struct _device	*device_t;
 #endif /* LIBBSD_FREEBSD_FDT */
 #if defined(LIBBSD_FREEBSD_ACPI) && (DEV_ACPI)
 #include <dev/pci/pci_host_generic_acpi.h>
+#include <arm64/include/pci_cfgreg.h>
+#include <dev/acpica/acpi_pcivar.h>
+#include <dev/acpica/acpi_pcibvar.h>
 #endif /* LIBBSD_FREEBSD_ACPI */
 #include <freebsd/local/pci_if.h>
 #include <freebsd/local/pcib_if.h>

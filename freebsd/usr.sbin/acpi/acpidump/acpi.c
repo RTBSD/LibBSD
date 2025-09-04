@@ -1122,10 +1122,8 @@ acpi_tcpa_evname(struct TCPAevent *event)
 	case NONHOST_CODE:
 	case NONHOST_CONFIG:
 	case NONHOST_INFO:
-#if !defined(__RTBSD_LIBBSD__)
 		asprintf(&eventname, "%s",
 		    tcpa_event_type_strings[event->event_type]);
-#endif
 		break;
 
 	case ACTION:
@@ -1147,25 +1145,19 @@ acpi_tcpa_evname(struct TCPAevent *event)
 		case OPTION_ROM_MICROCODE:
 		case S_CRTM_CONTENTS:
 		case POST_CONTENTS:
-#if !defined(__RTBSD_LIBBSD__)
 			asprintf(&eventname, "%s",
 			    TCPA_pcclient_strings[pc_event->event_id]);
-#endif
 			break;
 
 		default:
-#if !defined(__RTBSD_LIBBSD__)
 			asprintf(&eventname, "<unknown tag 0x%02x>",
 			    pc_event->event_id);
-#endif
 			break;
 		}
 		break;
 
 	default:
-#if !defined(__RTBSD_LIBBSD__)
 		asprintf(&eventname, "<unknown 0x%02x>", event->event_type);
-#endif
 		break;
 	}
 

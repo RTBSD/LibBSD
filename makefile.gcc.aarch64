@@ -25,19 +25,23 @@ NETBSD ?= 0
 GDBSTUB ?= 0
 PCI ?= 0
 USB ?= 0
-CFLAGS += -DAARCH64=1
+CFLAGS += -DAARCH64=1 -D_KERNEL
 ifeq ($(DEBUG),1)
 #    CFLAGS += -DBUS_DEBUG=1
 endif
 ifeq ($(FDT),1)
     CFLAGS += -DFDT=1
 endif
+ifeq ($(NETBSD),1)
+    CFLAGS += -DNETBSD=1
+endif
 ifeq ($(ACPI),1)
     CFLAGS += -DDEV_ACPI=1
 endif
 ifeq ($(GDBSTUB),1)
+    CFLAGS += -O0 -g3 -fno-omit-frame-pointer -fno-optimize-sibling-calls
     CFLAGS += -DKDB=1 -DGDB=1
-#    CFLAGS += -DIMM_BRK=1
+    CFLAGS += -DIMM_BRK=1
 endif
 ifeq ($(PCI),1)
     CFLAGS += -DDEV_PCI=1 -DNEW_PCIB=1
@@ -63,7 +67,8 @@ SRCS = \
     freebsd/sys/arm64/arm64/autoconf.c \
     freebsd/sys/arm64/arm64/nexus.c \
     freebsd/sys/libkern/memmem.c \
-    freebsd/sys/libkern/strchrnul.c
+    freebsd/sys/libkern/strchrnul.c \
+    freebsd/sys/libkern/asprintf.c
 ASRCS =
 
 ifeq ($(FDT),1)
@@ -107,9 +112,22 @@ SRCS += \
     freebsd/sys/arm64/acpica/acpi_machdep.c \
     freebsd/sys/dev/acpica/acpi_package.c \
     freebsd/sys/dev/acpica/acpi_resource.c \
+    freebsd/sys/dev/acpica/acpi_powerres.c \
+    freebsd/sys/dev/acpica/acpi_pxm.c \
     freebsd/sys/dev/acpica/acpi.c \
     freebsd/usr.sbin/acpi/acpidump/acpi.c \
     freebsd/usr.sbin/acpi/acpidump/acpidump.c
+
+ifeq ($(PCI),1)
+SRCS += \
+    freebsd/sys/arm64/acpica/pci_cfgreg.c \
+    freebsd/sys/arm64/acpica/acpi_iort.c \
+    freebsd/sys/dev/acpica/acpi_pci_link.c \
+    freebsd/sys/dev/acpica/acpi_pci.c \
+    freebsd/sys/dev/acpica/acpi_pcib_acpi.c \
+    freebsd/sys/dev/acpica/acpi_pcib_pci.c \
+    freebsd/sys/dev/acpica/acpi_pcib.c
+endif
 
 ifeq ($(NETBSD), 1)
 SRCS += \

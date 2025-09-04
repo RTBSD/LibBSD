@@ -17,7 +17,12 @@
 int boothowto = BOOTHOWTO;
 int bootverbose = 1;
 int cold = 1;
-struct thread *curthread;
+static struct thread dummythread = {
+	.ta = NULL,
+	.td_tid = 1,
+	.td_stopsched = 0,
+};
+struct thread *curthread = &dummythread;
 struct mtx Giant;
 int errno = 0;
 int smp_started = 0;
@@ -32,7 +37,7 @@ enum arm64_bus arm64_bus_method = ARM64_BUS_ACPI;
 enum arm64_bus arm64_bus_method = ARM64_BUS_FDT;
 #endif
 
-#if DEV_ACPI
+#if NETBSD
 int netbsd_init(void);
 void netbsd_deinit(void);
 #endif
@@ -148,7 +153,7 @@ int bsd_system_init(void)
 	mi_startup();
 	printf("freebsd done\n");
 
-#if DEV_ACPI
+#if NETBSD
 	printf("netbsd start...\n");
 	err = netbsd_init();
 	if (err != 0)

@@ -775,6 +775,8 @@ gdb_trap(int type, int code)
 	uint32_t host_features;
 
 #if defined(__RTBSD_LIBBSD__)
+	int req;
+
 	kdb_thread = curthread;
 #endif
 
@@ -801,27 +803,34 @@ gdb_trap(int type, int code)
 	gdb_tx_char(';');
 	gdb_cpu_stop_reason(type, code);
 	gdb_tx_str("thread:");
+#if !defined(__RTBSD_LIBBSD__)
 	gdb_tx_varhex((uintmax_t)kdb_thread->td_tid);
+#else
+	gdb_tx_varhex((uintmax_t)1U);
+#endif
 	gdb_tx_char(';');
 	gdb_tx_end();			/* XXX check error condition. */
 
 	thr_iter = NULL;
 	while (gdb_rx_begin() == 0) {
 		/* printf("GDB: got '%s'\n", gdb_rxp); */
-		switch (gdb_rx_char()) {
-		case '?':	/* Last signal. */
 #if !defined(__RTBSD_LIBBSD__)
+		switch (gdb_rx_char()) {
+#else
+		req = gdb_rx_char();
+		switch (req) {
+#endif
+		case '?':	/* Last signal. */
 			gdb_tx_begin('T');
 			gdb_tx_hex(gdb_cpu_signal(type, code), 2);
 			gdb_tx_str("thread:");
+#if !defined(__RTBSD_LIBBSD__)
 			gdb_tx_varhex((long)kdb_thread->td_tid);
+#else
+			gdb_tx_varhex((long)1U);
+#endif
 			gdb_tx_char(';');
 			gdb_tx_end();
-#else
-			gdb_tx_begin('T');
-			gdb_tx_hex(gdb_cpu_signal(type, code), 2);
-			gdb_tx_end();
-#endif
 			break;
 		case 'c': {	/* Continue. */
 			uintmax_t addr;
@@ -962,7 +971,11 @@ gdb_trap(int type, int code)
 			if (gdb_rx_equal("C")) {
 				gdb_tx_begin('Q');
 				gdb_tx_char('C');
+#if !defined(__RTBSD_LIBBSD__)
 				gdb_tx_varhex((long)kdb_thread->td_tid);
+#else
+				gdb_tx_varhex((long)1U);
+#endif
 				gdb_tx_end();
 			} else if (gdb_rx_equal("Supported")) {
 				gdb_do_qsupported(&host_features);
@@ -1061,6 +1074,11 @@ gdb_trap(int type, int code)
 			/* Empty command. Treat as unknown command. */
 			/* FALLTHROUGH */
 		default:
+#if defined(__RTBSD_LIBBSD__)
+			if (req != EOF) {
+				printf("unhandled '%c'\n", (char)req);
+			} 
+#endif
 			/* Unknown command. Send empty response. */
 			gdb_tx_empty();
 			break;

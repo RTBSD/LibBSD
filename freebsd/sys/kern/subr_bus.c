@@ -2119,7 +2119,6 @@ device_set_desc(device_t dev, const char *desc)
 	device_set_desc_internal(dev, desc, false);
 }
 
-#if !defined(__RTBSD_LIBBSD__)
 /**
  * @brief Set the device's description
  *
@@ -2136,7 +2135,6 @@ device_set_descf(device_t dev, const char *fmt, ...)
 	va_end(ap);
 	device_set_desc_internal(dev, buf, true);
 }
-#endif
 
 /**
  * @brief Set the device's description
@@ -4249,7 +4247,6 @@ bus_generic_describe_intr(device_t dev, device_t child, struct resource *irq,
 	return (EINVAL);
 }
 
-#if !defined(__RTBSD_LIBBSD__)
 /**
  * @brief Helper function for implementing BUS_GET_CPUS().
  *
@@ -4260,12 +4257,13 @@ int
 bus_generic_get_cpus(device_t dev, device_t child, enum cpu_sets op,
     size_t setsize, cpuset_t *cpuset)
 {
+#if !defined(__RTBSD_LIBBSD__)
 	/* Propagate up the bus hierarchy until someone handles it. */
 	if (dev->parent != NULL)
 		return (BUS_GET_CPUS(dev->parent, child, op, setsize, cpuset));
+#endif
 	return (EINVAL);
 }
-#endif
 
 /**
  * @brief Helper function for implementing BUS_GET_DMA_TAG().
@@ -5141,7 +5139,6 @@ bus_generic_child_location(device_t dev, device_t child, struct sbuf *sb)
 	return (0);
 }
 
-#if !defined(__RTBSD_LIBBSD__)
 /**
  * @brief Wrapper function for BUS_GET_CPUS().
  *
@@ -5158,7 +5155,6 @@ bus_get_cpus(device_t dev, enum cpu_sets op, size_t setsize, cpuset_t *cpuset)
 		return (EINVAL);
 	return (BUS_GET_CPUS(parent, dev, op, setsize, cpuset));
 }
-#endif
 
 /**
  * @brief Wrapper function for BUS_GET_DMA_TAG().

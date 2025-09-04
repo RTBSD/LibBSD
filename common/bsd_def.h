@@ -16,11 +16,6 @@
 #define	__FreeBSD_version 1400000
 #endif
 
-/* build bsd code as kernel */
-#ifndef _KERNEL
-#define _KERNEL
-#endif
-
 #ifndef INTRNG
 #define INTRNG
 #endif
@@ -39,6 +34,10 @@
 
 #ifndef MAXCOMLEN
 #define MAXCOMLEN   16
+#endif
+
+#ifndef MAXMEMDOM
+#define	MAXMEMDOM	1
 #endif
 
 #ifndef __weak_alias

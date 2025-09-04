@@ -1321,11 +1321,11 @@ acpi_pxm_parse(device_t dev)
 	return (-1);
 }
 
-#if !defined(__RTBSD_LIBBSD__)
 int
 acpi_get_cpus(device_t dev, device_t child, enum cpu_sets op, size_t setsize,
     cpuset_t *cpuset)
 {
+#if !defined(__RTBSD_LIBBSD__)
 	int d, error;
 
 	d = acpi_pxm_parse(child);
@@ -1349,8 +1349,10 @@ acpi_get_cpus(device_t dev, device_t child, enum cpu_sets op, size_t setsize,
 	default:
 		return (bus_generic_get_cpus(dev, child, op, setsize, cpuset));
 	}
-}
+#else
+	return (0);
 #endif
+}
 
 static int
 acpi_get_domain_method(device_t dev, device_t child, int *domain)

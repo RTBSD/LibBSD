@@ -27,7 +27,7 @@
 
 #if defined(__RTBSD_LIBBSD__)
 #define LIBBSD_FREEBSD
-#define LIBBBSD_FREEBSD_ACPI
+#define LIBBSD_FREEBSD_ACPI
 #define LIBBSD_FREEBSD_USB
 #include <bsd_compat.h>
 #include <dev/usb/controller/xhci.h>
